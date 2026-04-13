@@ -1,371 +1,418 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planner UFT | Iago Manguary</title>
+    <title>Master Plan UFT 2026 | Iago Manguary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #003366; /* Azul UFT */
             --secondary: #00509e;
             --accent: #f39c12;
-            --success: #27ae60;
-            --danger: #e74c3c;
-            --bg: #f4f6f9;
-            --text: #333;
-            --card-bg: #fff;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --success: #10b981;
+            --border: #e2e8f0;
         }
 
-        * { box-sizing: border-box; }
-        
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Inter', sans-serif;
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
             padding: 0;
-            line-height: 1.6;
         }
 
         header {
-            background-color: var(--primary);
+            background: var(--primary);
             color: white;
-            padding: 20px 15px;
+            padding: 2.5rem 1rem;
             text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--accent);
         }
 
-        header h1 { margin: 0; font-size: 1.8rem; }
-        header p { margin: 5px 0 0; font-size: 0.95rem; opacity: 0.9; }
+        header h1 { margin: 0; font-size: 2rem; letter-spacing: -1px; }
+        header p { margin: 0.5rem 0 0; opacity: 0.9; font-weight: 400; }
 
         .container {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 0 15px;
+            max-width: 1000px;
+            margin: -30px auto 50px;
+            padding: 0 20px;
         }
 
-        /* Barra de Progresso */
-        .progress-section {
-            background: var(--card-bg);
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--card);
             padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             margin-bottom: 30px;
-            text-align: center;
         }
-        
-        .progress-section h3 { margin-top: 0; color: var(--primary); }
 
-        .progress-bar-bg {
-            background-color: #e2e8f0;
-            border-radius: 20px;
-            height: 25px;
+        .progress-container {
             width: 100%;
+            background: #edf2f7;
+            border-radius: 999px;
+            height: 20px;
+            margin: 15px 0;
             overflow: hidden;
             position: relative;
         }
 
-        .progress-bar-fill {
-            background-color: var(--secondary);
+        .progress-fill {
             height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--success));
             width: 0%;
-            transition: width 0.4s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 0.85rem;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Semanas (Accordion-style) */
-        .week-card {
-            background: var(--card-bg);
-            border-radius: 8px;
+        .progress-text {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Accordion Semanas */
+        .week-section {
+            background: var(--card);
+            border-radius: 12px;
             margin-bottom: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
             overflow: hidden;
         }
 
         .week-header {
-            background-color: #eaf0f6;
-            padding: 15px 20px;
-            font-weight: bold;
-            color: var(--primary);
+            padding: 20px;
+            background: #fff;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .week-header:hover { background: #f1f5f9; }
+        .week-header h3 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+        
+        .week-content {
+            display: none;
+            padding: 0 20px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .week-content.active { display: block; }
+
+        /* Estilo dos Dias e Tópicos */
+        .day-block {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fcfcfc;
+            border-radius: 8px;
             border-left: 4px solid var(--secondary);
         }
-        
-        .week-header:hover { background-color: #dce6f1; }
 
-        .week-content {
-            padding: 0;
-            display: none;
-        }
-        
-        .week-content.open { display: block; }
-
-        .day-item {
-            padding: 15px 20px;
-            border-bottom: 1px solid #eee;
+        .day-title {
             display: flex;
             align-items: center;
-            transition: 0.2s;
+            gap: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text);
         }
 
-        .day-item:last-child { border-bottom: none; }
-        .day-item:hover { background-color: #f9f9f9; }
-
-        .day-item input[type="checkbox"] {
-            margin-right: 15px;
-            transform: scale(1.4);
+        .day-title input {
+            width: 20px;
+            height: 20px;
             cursor: pointer;
         }
 
-        .day-item.completed span.task-text {
-            text-decoration: line-through;
-            color: #888;
+        .topic-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.92rem;
         }
 
-        .day-label { font-weight: bold; min-width: 90px; color: var(--primary); }
+        .topic-list li {
+            padding: 4px 0;
+            padding-left: 32px;
+            color: #475569;
+            position: relative;
+        }
 
-        /* Painel de Simulados */
-        .simulados-section {
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        .topic-list li::before {
+            content: "•";
+            position: absolute;
+            left: 15px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .completed-card {
+            background: #f8fafc !important;
+            opacity: 0.7;
+        }
+
+        .completed-card .day-title {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        /* Simulados Section */
+        .simulados-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
             margin-top: 30px;
         }
 
-        .simulados-section h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
-
-        .simulado-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .simulado-card {
-            background: #f9f9f9;
+        .sim-card {
+            background: white;
             padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
             text-align: center;
         }
 
-        .simulado-card label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.9rem; }
-        .simulado-card input { width: 80px; padding: 8px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-        .simulado-feedback { display: block; font-size: 0.8rem; font-weight: bold; margin-top: 10px; min-height: 20px; }
-
-        .status-good { color: var(--success); }
-        .status-bad { color: var(--danger); }
-
-        .btn-clear {
-            display: block; width: 100%; padding: 12px; margin-top: 30px; background: #95a5a6; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.3s;
+        .sim-card label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; }
+        .sim-card input {
+            width: 80%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 700;
         }
-        .btn-clear:hover { background: #7f8c8d; }
+
+        .btn-reset {
+            margin-top: 40px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+        }
 
         @media (max-width: 600px) {
-            .day-item { flex-direction: column; align-items: flex-start; gap: 5px; }
-            .day-item input[type="checkbox"] { margin-bottom: 5px; }
+            header h1 { font-size: 1.5rem; }
+            .container { margin-top: -20px; }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <h1>Ciclo de Estudos - UFT 2026</h1>
-    <p>Assistente em Administração | Reta Final (8 Semanas) | Candidato: Iago Manguary</p>
+    <h1>Dashboard UFT 2026</h1>
+    <p>Assistente em Administração | Foco: COPESE | Iago Manguary</p>
 </header>
 
 <div class="container">
-    <div class="progress-section">
-        <h3>Progresso Geral do Edital</h3>
-        <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="progress-fill">0%</div>
+    <div class="stats-bar">
+        <span class="progress-text">Progresso da Preparação: <span id="percent-val">0%</span></span>
+        <div class="progress-container">
+            <div class="progress-fill" id="progress-bar"></div>
         </div>
+        <small id="days-count">0 de 48 tarefas concluídas</small>
     </div>
 
-    <div id="weeks-container">
-        </div>
+    <div id="planner-content"></div>
 
-    <div class="simulados-section">
-        <h3>Métricas de Simulados Semanais (Meta: ≥ 75%)</h3>
-        <p style="font-size: 0.85rem; color: #666; margin-top: -5px;">Faça um simulado todo domingo e registre seu percentual de acertos.</p>
-        <div class="simulado-grid" id="simulados-container">
-            </div>
-    </div>
+    <div class="simulados-grid" id="simulados-content"></div>
 
-    <button class="btn-clear" onclick="clearData()">Limpar Todo o Progresso</button>
+    <button class="btn-reset" onclick="resetAll()">Reiniciar Todo o Plano</button>
 </div>
 
 <script>
-    const cycle = [
-        { day: 'Segunda', task: 'Lei 8.112/90 + Informática' },
-        { day: 'Terça', task: 'Adm. Geral + Português' },
-        { day: 'Quarta', task: 'Licitações (14.133) + Redação Oficial' },
-        { day: 'Quinta', task: 'Arquivologia e Materiais + Português' },
-        { day: 'Sexta', task: 'Adm. Financeira + CF/Ética' },
-        { day: 'Sábado', task: 'Bateria de Questões (Engenharia Reversa)' }
+    const detailedPlan = [
+        {
+            week: 1, title: "Fundamentos e Conceitos Iniciais",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (Art. 1-22) + Informática", topics: ["Formas de Provimento (Nomeação, Readaptação, Reversão...)", "Hardware vs Software", "Atalhos Windows"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Escolas Taylor e Fayol (Tarefa vs Estrutura)", "Interpretação vs Compreensão de Texto"] },
+                { d: "Quarta", t: "Licitações (14.133) + Redação Oficial", topics: ["5 Modalidades de Licitação (Pregão, Diálogo...)", "Padrão Ofício: Clareza, Impessoalidade, Margens"] },
+                { d: "Quinta", t: "Arquivologia + Português", topics: ["Teoria das 3 Idades (Corrente, Interm, Permanente)", "Acentuação Gráfica (Novo Acordo)"] },
+                { d: "Sexta", t: "Adm. Financeira + CF/Ética", topics: ["Princípios Orçamentários (Anualidade, Unidade)", "Art. 37 CF (LIMPE)"] },
+                { d: "Sábado", t: "Revisão e Questões", topics: ["Resolver 30 questões da COPESE", "Revisar erros do sábado anterior"] }
+            ]
+        },
+        {
+            week: 2, title: "Aprofundamento no Núcleo",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (Vacância) + Informática", topics: ["Art. 33-35: Exoneração vs Demissão", "Word: Estilos, Revisão, Formatação"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Matriz SWOT e Planejamento (Estrat/Tát/Oper)", "Morfologia: Conjunções (Cai sempre!)"] },
+                { d: "Quarta", t: "Licitações (Contratação Direta) + Redação Oficial", topics: ["Dispensa vs Inexigibilidade", "Pronomes de Tratamento (Magnificência, Excelência)"] },
+                { d: "Quinta", t: "Materiais + Português", topics: ["Ponto de Pedido e Estoque de Segurança", "Sintaxe: Sujeito e Predicado"] },
+                { d: "Sexta", t: "Adm. Financeira + CF/Ética", topics: ["PPA, LDO e LOA (Prazos e Objetivos)", "Art. 38-41 CF: Acumulação de cargos"] },
+                { d: "Sábado", t: "Questões e Engenharia Reversa", topics: ["Simulado focado em Legislação", "Revisão de prazos da 8.112"] }
+            ]
+        },
+        {
+            week: 3, title: "Direitos e Rotinas",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (Direitos) + Informática", topics: ["Art. 40-76: Indenizações e Vantagens", "Excel: SOMA, MÉDIA, SE, PROCV"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Centralização vs Descentralização", "Crase: Casos Proibidos e Obrigatórios"] },
+                { d: "Quarta", t: "Licitações (Fases) + Redação Oficial", topics: ["Fase Preparatória vs Julgamento", "Fechos: Respeitosamente vs Atenciosamente"] },
+                { d: "Quinta", t: "Materiais + Português", topics: ["Curva ABC (A-B-C)", "Concordância Verbal (Casos Especiais)"] },
+                { d: "Sexta", t: "Adm. Financeira + Ética", topics: ["Receita Pública: Estágios (L-A-R)", "Decreto 1.171/94: Regras Deontológicas"] },
+                { d: "Sábado", t: "Simulado de Meio de Ciclo", topics: ["Provas antigas IFTO/UFT", "Análise de desempenho por matéria"] }
+            ]
+        },
+        {
+            week: 4, title: "Deveres e Controles",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (Licenças) + Informática", topics: ["Art. 81-103: Licença com vs sem remuneração", "Internet, Cloud e Navegadores"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Liderança (Maslow, Herzberg)", "Concordância Nominal (Anexo, Bastante)"] },
+                { d: "Quarta", t: "Licitações (Contratos) + Redação Oficial", topics: ["Cláusulas Exorbitantes", "Exposição de Motivos e E-mail Corporativo"] },
+                { d: "Quinta", t: "Arquivologia + Português", topics: ["Métodos: Alfabético, Numérico, Geográfico", "Regência Verbal (Assistir, Visar, Aspirar)"] },
+                { d: "Sexta", t: "Adm. Financeira + Ética", topics: ["Despesa Pública: Empenho, Liquidação, Pagamento", "Deveres e Vedações do Servidor"] },
+                { d: "Sábado", t: "Revisão de Peso", topics: ["Focar em Português e Licitações", "Mapas mentais de prazos"] }
+            ]
+        },
+        {
+            week: 5, title: "Punições e Gestão",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (Punições) + Informática", topics: ["Art. 116-142: Advertência, Suspensão, Demissão", "Segurança: Vírus, Phishing, Ransomware"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Controle: Eficiência, Eficácia e Efetividade", "Pontuação: Uso da Vírgula"] },
+                { d: "Quarta", t: "Licitações (Sanções) + Redação Oficial", topics: ["Inidoneidade e Impedimento de Licitar", "Questões de Redação Oficial"] },
+                { d: "Quinta", t: "Materiais + Português", topics: ["Recebimento e Armazenagem", "Colocação Pronominal"] },
+                { d: "Sexta", t: "Adm. Financeira + Ética", topics: ["Suprimento de Fundos e Restos a Pagar", "Comissão de Ética e Pena de Censura"] },
+                { d: "Sábado", t: "Simulado Geral", topics: ["Questões de todas as matérias", "Revisão de erros críticos"] }
+            ]
+        },
+        {
+            week: 6, title: "Processos e Fechamento",
+            days: [
+                { d: "Segunda", t: "Lei 8.112 (PAD) + Informática", topics: ["PAD e Sindicância: Prazos e Fases", "Revisão Geral Informática"] },
+                { d: "Terça", t: "Adm. Geral + Português", topics: ["Gestão de Pessoas e Clima Organizacional", "Coesão e Coerência de Texto"] },
+                { d: "Quarta", t: "Licitações + Redação Oficial", topics: ["Bateria de Questões Modalidades", "Revisão Manual da Presidência"] },
+                { d: "Quinta", t: "Arquivologia + Português", topics: ["Gestão Patrimonial e Tombamento", "Significação das Palavras"] },
+                { d: "Sexta", t: "Adm. Financeira + Revisão Final", topics: ["Orçamento Público: Revisão de Prazos", "Legislação do Servidor: Revisão Números"] },
+                { d: "Sábado", t: "FECHAMENTO DE CICLO", topics: ["Último simulado antes da Reta Final", "Planejamento das Provas Anteriores"] }
+            ]
+        }
     ];
 
-    const totalWeeks = 8;
-    const totalDays = totalWeeks * cycle.length;
+    function init() {
+        const container = document.getElementById('planner-content');
+        const simContainer = document.getElementById('simulados-content');
 
-    // Renderizar HTML das Semanas
-    const weeksContainer = document.getElementById('weeks-container');
-    let weeksHTML = '';
-
-    for (let w = 1; w <= totalWeeks; w++) {
-        weeksHTML += `
-            <div class="week-card">
-                <div class="week-header" onclick="toggleWeek(${w})">
-                    <span>Semana ${w} ${w >= 7 ? '(Reta Final - Revisão e Provas)' : ''}</span>
-                    <span>▼</span>
+        detailedPlan.forEach(week => {
+            const weekHtml = `
+                <div class="week-section">
+                    <div class="week-header" onclick="toggleWeek(${week.week})">
+                        <h3>Semana ${week.week}: ${week.title}</h3>
+                        <span id="week-icon-${week.week}">+</span>
+                    </div>
+                    <div class="week-content" id="week-content-${week.week}">
+                        ${week.days.map((day, dIdx) => `
+                            <div class="day-block" id="block-w${week.week}-d${dIdx}">
+                                <div class="day-title">
+                                    <input type="checkbox" id="w${week.week}-d${dIdx}" onchange="toggleDay(${week.week}, ${dIdx})">
+                                    <span>${day.d} - ${day.t}</span>
+                                </div>
+                                <ul class="topic-list">
+                                    ${day.topics.map(topic => `<li>${topic}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
-                <div class="week-content" id="week-${w}">
-        `;
-        cycle.forEach((c, index) => {
-            const taskId = `task-${w}-${index}`;
-            weeksHTML += `
-                <div class="day-item" id="item-${taskId}">
-                    <input type="checkbox" id="${taskId}" onchange="updateTask('${taskId}')">
-                    <span class="day-label">${c.day}:</span>
-                    <span class="task-text">${c.task}</span>
+            `;
+            container.innerHTML += weekHtml;
+
+            simContainer.innerHTML += `
+                <div class="sim-card">
+                    <label>Simulado Semana ${week.week}</label>
+                    <input type="number" id="sim-w${week.week}" placeholder="%" onchange="saveSim(${week.week})">
                 </div>
             `;
         });
-        weeksHTML += `</div></div>`;
-    }
-    weeksContainer.innerHTML = weeksHTML;
-
-    // Renderizar HTML dos Simulados
-    const simContainer = document.getElementById('simulados-container');
-    let simHTML = '';
-    for (let w = 1; w <= totalWeeks; w++) {
-        simHTML += `
-            <div class="simulado-card">
-                <label>Simulado Sem. ${w}</label>
-                <input type="number" id="sim-${w}" min="0" max="100" placeholder="%" oninput="evaluateSim(${w})">
-                <span class="simulado-feedback" id="feedback-${w}"></span>
-            </div>
-        `;
-    }
-    simContainer.innerHTML = simHTML;
-
-    // Funções Interativas
-    function toggleWeek(w) {
-        const content = document.getElementById(`week-${w}`);
-        content.classList.toggle('open');
+        loadProgress();
     }
 
-    function updateTask(taskId) {
-        const checkbox = document.getElementById(taskId);
-        const item = document.getElementById(`item-${taskId}`);
+    function toggleWeek(num) {
+        const content = document.getElementById(`week-content-${num}`);
+        const icon = document.getElementById(`week-icon-${num}`);
+        const isActive = content.classList.contains('active');
+        
+        content.classList.toggle('active');
+        icon.innerText = isActive ? '+' : '-';
+    }
+
+    function toggleDay(w, d) {
+        const checkbox = document.getElementById(`w${w}-d${d}`);
+        const block = document.getElementById(`block-w${w}-d${d}`);
         
         if (checkbox.checked) {
-            item.classList.add('completed');
+            block.classList.add('completed-card');
         } else {
-            item.classList.remove('completed');
-        }
-        
-        saveProgress();
-        calculateProgress();
-    }
-
-    function calculateProgress() {
-        let completed = 0;
-        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(cb => {
-            if (cb.checked) completed++;
-        });
-
-        const percent = Math.round((completed / totalDays) * 100);
-        const bar = document.getElementById('progress-fill');
-        bar.style.width = percent + '%';
-        bar.innerText = percent + '%';
-    }
-
-    function evaluateSim(w) {
-        const input = document.getElementById(`sim-${w}`);
-        const feedback = document.getElementById(`feedback-${w}`);
-        const val = parseFloat(input.value);
-
-        if (isNaN(val) || input.value === '') {
-            feedback.innerText = '';
-            feedback.className = 'simulado-feedback';
-        } else if (val >= 75) {
-            feedback.innerText = '✅ Excelente! No caminho certo.';
-            feedback.className = 'simulado-feedback status-good';
-        } else {
-            feedback.innerText = '⚠️ Alerta! Revisar teoria.';
-            feedback.className = 'simulado-feedback status-bad';
+            block.classList.remove('completed-card');
         }
         saveProgress();
     }
 
-    // Persistência com LocalStorage
     function saveProgress() {
-        const state = { tasks: {}, sims: {} };
-        
-        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            state.tasks[cb.id] = cb.checked;
-        });
-        
-        for (let w = 1; w <= totalWeeks; w++) {
-            const input = document.getElementById(`sim-${w}`);
-            state.sims[`sim-${w}`] = input.value;
-        }
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        const state = {};
+        checks.forEach(c => state[c.id] = c.checked);
+        localStorage.setItem('uft_iago_progress', JSON.stringify(state));
+        updateProgressBar();
+    }
 
-        localStorage.setItem('uft_planner_iago', JSON.stringify(state));
+    function saveSim(w) {
+        const val = document.getElementById(`sim-w${w}`).value;
+        let sims = JSON.parse(localStorage.getItem('uft_iago_sims')) || {};
+        sims[w] = val;
+        localStorage.setItem('uft_iago_sims', JSON.stringify(sims));
     }
 
     function loadProgress() {
-        const saved = localStorage.getItem('uft_planner_iago');
-        if (saved) {
-            const state = JSON.parse(saved);
-            
-            // Restore tasks
-            for (const [id, isChecked] of Object.entries(state.tasks)) {
-                const cb = document.getElementById(id);
-                if (cb) {
-                    cb.checked = isChecked;
-                    if (isChecked) {
-                        document.getElementById(`item-${id}`).classList.add('completed');
-                    }
-                }
+        const state = JSON.parse(localStorage.getItem('uft_iago_progress')) || {};
+        const sims = JSON.parse(localStorage.getItem('uft_iago_sims')) || {};
+
+        Object.keys(state).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.checked = state[id];
+                if(state[id]) el.closest('.day-block').classList.add('completed-card');
             }
-            
-            // Restore sims
-            for (const [id, value] of Object.entries(state.sims)) {
-                const input = document.getElementById(id);
-                if (input && value !== '') {
-                    input.value = value;
-                    const w = id.split('-')[1];
-                    evaluateSim(w);
-                }
-            }
-        }
-        // Always open the first week by default if nothing is open
-        document.getElementById('week-1').classList.add('open');
-        calculateProgress();
+        });
+
+        Object.keys(sims).forEach(w => {
+            const el = document.getElementById(`sim-w${w}`);
+            if (el) el.value = sims[w];
+        });
+
+        updateProgressBar();
     }
 
-    function clearData() {
-        if(confirm("Tem certeza que deseja apagar todo o progresso? Isso não pode ser desfeito.")) {
-            localStorage.removeItem('uft_planner_iago');
-            window.location.reload();
+    function updateProgressBar() {
+        const checks = document.querySelectorAll('input[type="checkbox"]');
+        const checked = Array.from(checks).filter(c => c.checked).length;
+        const total = checks.length;
+        const percent = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+        document.getElementById('progress-bar').style.width = percent + '%';
+        document.getElementById('percent-val').innerText = percent + '%';
+        document.getElementById('days-count').innerText = `${checked} de ${total} tarefas concluídas`;
+    }
+
+    function resetAll() {
+        if (confirm("Iago, queres mesmo reiniciar todo o teu progresso de estudos?")) {
+            localStorage.clear();
+            location.reload();
         }
     }
 
-    // Init
-    window.onload = loadProgress;
-
+    window.onload = init;
 </script>
 
 </body>
